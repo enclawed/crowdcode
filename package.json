@@ -1,0 +1,59 @@
+{
+  "name": "enclawed-crowdcode",
+  "version": "1.0.2",
+  "private": false,
+  "description": "Enclawed CrowdCode: a free coding agent on local models, with every tool call decided by the Enclawed engine before it runs.",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Alfredo Metere <alfredo.metere@enclawed.com>",
+  "homepage": "https://github.com/enclawed/crowdcode#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enclawed/crowdcode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/enclawed/crowdcode/issues"
+  },
+  "keywords": [
+    "coding-agent",
+    "local-llm",
+    "ollama",
+    "llama.cpp",
+    "vllm",
+    "enclawed",
+    "security"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "ccode": "bin/crowdcode.mjs",
+    "crowdcode": "bin/crowdcode.mjs"
+  },
+  "files": [
+    "bin/crowdcode.mjs",
+    "scripts/vllm-serve.sh",
+    "scripts/crowdcode-train.py",
+    "scripts/airllm-serve.py",
+    "src/",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "DESIGN.md",
+    "scripts/install.sh",
+    "scripts/install.ps1",
+    "docs/guide/"
+  ],
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "gate:hitl": "node gates/run-hitl.mjs",
+    "gate:attacks": "node gates/run-attacks.mjs",
+    "gates": "node gates/run-attacks.mjs && node gates/run-hitl.mjs",
+    "check:release": "bash scripts/publish-public.sh --check",
+    "guide": "node scripts/build-guide.mjs",
+    "site": "node scripts/build-site.mjs --deploy ../enclawed-enclaved/website --listed"
+  },
+  "dependencies": {
+    "enclawed": "2.0.17"
+  }
+}
