@@ -1,0 +1,6 @@
+node_modules/
+gates/out/
+build/
+__pycache__/
+/dist/android/
+dist/

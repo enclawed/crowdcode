@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="dark light">
+<title>CrowdCode™</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/app.css">
+<script src="/markdown.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <img class="mark" src="/icon.svg" alt="">
+  <div class="title">
+    <div class="product">CrowdCode™</div>
+    <div class="where" id="where">starting …</div>
+  </div>
+  <span class="dot" id="dot" title="idle"></span>
+  <button class="icon-btn" id="lockBtn" title="Lock (Enclawed's second factor unlocks it)" aria-label="Lock">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  </button>
+  <button class="icon-btn" id="menuBtn" title="Menu" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</header>
+
+<nav class="menu" id="menu" hidden>
+  <button data-cmd="/status">Status</button>
+  <button data-cmd="/model">Models</button>
+  <button data-cmd="/receipt">Last run receipt</button>
+  <button data-cmd="/undo">Undo the last task</button>
+  <button data-cmd="/approvals">"Always" answers</button>
+  <button data-cmd="/factor">Second factor</button>
+  <button data-cmd="/compact">Compact the conversation</button>
+  <button data-cmd="/clear">New conversation</button>
+  <button data-cmd="/help">All commands</button>
+  <button data-action="phone">Connect a phone</button>
+  <button data-action="devices">Paired devices</button>
+  <div class="menu-head">CrowdCode™</div>
+  <button data-run="setup">Set up the models</button>
+  <button data-run="models">Models for this computer</button>
+  <button data-run="servers">Model servers</button>
+  <button data-run="doctor">Check everything (doctor)</button>
+  <button data-run="bench">Benchmark the model</button>
+  <button data-run="training">Review sessions for training</button>
+  <button data-run="train">Fine-tune now</button>
+  <button data-run="adapters">Fine-tuning rounds</button>
+  <button data-run="conversations">Past conversations</button>
+  <button data-run="install vllm">Install vLLM</button>
+  <button data-run="install llama.cpp">Install llama.cpp</button>
+  <label class="menu-row">Microphone
+    <select id="micSelect"><option value="">The device's default</option></select>
+  </label>
+  <button data-action="exit" class="danger">Close the session</button>
+</nav>
+
+<main id="log" class="log" aria-live="polite"></main>
+
+<footer class="composer">
+  <div class="queue" id="queue" hidden></div>
+  <div class="suggest" id="suggest" hidden></div>
+  <div class="box">
+    <button class="icon-btn" id="attachBtn" title="Add files or a photo" aria-label="Add files">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.4 19a5 5 0 0 1-7.1-7.1l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg>
+    </button>
+    <input type="file" id="file" multiple hidden>
+    <textarea id="input" rows="1" placeholder="Ask CrowdCode™ … ( /commands · ?shell · @file )" autocomplete="off" spellcheck="true"></textarea>
+    <button class="icon-btn" id="micBtn" title="Speak (Ctrl+R)" aria-label="Speak">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <button class="send" id="sendBtn" title="Send (Enter)" aria-label="Send">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <div class="running-bar" id="runningBar" hidden>
+    <span class="spinner"></span><span id="runningText">working …</span>
+    <button id="nowBtn" title="Send your queued messages to the model now (Ctrl+S)">Send now</button>
+    <button id="stopBtn" class="danger" title="Stop the task (it is rolled back)">Stop</button>
+  </div>
+</footer>
+
+<section class="lock" id="lock" hidden>
+  <canvas id="rain"></canvas>
+  <div class="lock-panel">
+    <img class="mark big" src="/icon.svg" alt="">
+    <h1>CrowdCode™ is locked</h1>
+    <p class="slogan">We the People AI</p>
+    <p id="lockFactor" class="dim"></p>
+    <form id="unlockForm">
+      <input id="unlockCode" inputmode="numeric" autocomplete="one-time-code" placeholder="code (if Enclawed asks for one)" aria-label="code">
+      <button type="submit">Unlock</button>
+    </form>
+    <p id="lockMsg" class="lock-msg"></p>
+  </div>
+</section>
+</body>
+</html>
