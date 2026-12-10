@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>CrowdCode™</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <span class="mark" aria-hidden="true"></span>
+  <div class="title">
+    <div class="product">Enclawed CrowdCode™</div>
+    <div class="where" id="where">We the People AI</div>
+  </div>
+  <button class="link" id="quitTop" hidden>Quit</button>
+</header>
+
+<main>
+  <section id="v-loading"><p class="dim">Starting …</p></section>
+
+  <section id="v-welcome" hidden>
+    <div class="hero">
+      <span class="mark big" aria-hidden="true"></span>
+      <div>
+        <h1>Welcome to CrowdCode™</h1>
+        <p class="slogan">We the People AI</p>
+      </div>
+    </div>
+    <p>CrowdCode™ is a coding agent that runs on AI models you host yourself. Every action it takes on your files is checked first by Enclawed.</p>
+    <p>This page sets it up. It downloads about 1.4 GB, which takes a few minutes. Nothing else on your computer changes: CrowdCode™ lives in its own folder.</p>
+    <div class="buttons"><button class="primary" id="toLicense">Continue</button></div>
+  </section>
+
+  <section id="v-license" hidden>
+    <h2>The license</h2>
+    <p class="dim">Please read the license. CrowdCode™ installs only when you agree.</p>
+    <pre class="doc" id="licenseText">…</pre>
+    <div class="buttons"><button class="primary" id="agree">I agree</button><button id="disagree">I don't agree</button></div>
+  </section>
+
+  <section id="v-install" hidden>
+    <h2 id="installTitle">Installing CrowdCode™</h2>
+    <p id="installPhase">Starting …</p>
+    <progress id="installBar" max="100"></progress>
+    <p class="dim" id="installCount"></p>
+    <pre class="log" id="installLog"></pre>
+  </section>
+
+  <section id="v-report" hidden>
+    <h2 id="reportTitle">Installed</h2>
+    <p id="reportError" class="bad" hidden></p>
+    <pre class="doc" id="reportText"></pre>
+    <pre class="log" id="reportLog" hidden></pre>
+    <div class="buttons"><button class="primary" id="reportOk">Continue</button><button id="retry" hidden>Try again</button></div>
+  </section>
+
+  <section id="v-home" hidden>
+    <div class="banner" id="updateBanner" hidden>
+      <span id="updateText">Update available</span>
+      <button class="primary" id="update">Update</button>
+    </div>
+
+    <div class="card">
+      <h2>Open a project</h2>
+      <p class="dim">Choose the folder of the code you want to work on. CrowdCode™ opens it in a new tab.</p>
+      <div class="buttons"><button class="primary" id="pick">Open a folder…</button></div>
+      <form id="typeForm" class="row" hidden>
+        <input id="typeDir" type="text" placeholder="Folder path, for example ~/projects/my-app" autocomplete="off" spellcheck="false">
+        <button type="submit">Open</button>
+      </form>
+      <button class="link" id="showType">Type a folder path instead</button>
+      <p class="msg" id="openMsg" hidden></p>
+    </div>
+
+    <div class="card" id="sessionsCard" hidden>
+      <h2>Running</h2>
+      <ul class="list" id="sessions"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Recent projects</h2>
+      <p class="dim" id="noProjects">None yet. Open a folder above.</p>
+      <ul class="list" id="projects"></ul>
+      <p class="dim small">"Allow phones on this network" lets a phone or tablet on the same Wi-Fi open that project's page too, after signing in.</p>
+    </div>
+
+    <footer class="foot">
+      <span class="dim small" id="versionLine"></span>
+      <span class="spacer"></span>
+      <button class="link danger" id="uninstall">Uninstall</button>
+      <button class="link" id="quit">Quit</button>
+    </footer>
+  </section>
+
+  <section id="v-bye" hidden>
+    <h2 id="byeTitle">CrowdCode™ has stopped</h2>
+    <p id="byeText">You can close this tab. To start CrowdCode™ again, use its icon.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

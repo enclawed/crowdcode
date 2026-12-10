@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CrowdCode™</string>
+    <string name="your_computers">Your computers</string>
+    <string name="no_computers">No computers yet. On your computer, run CrowdCode™ with phone access on (ccode web --lan), then find it below or scan its code.</string>
+    <string name="find">Find computers on this network</string>
+    <string name="stop_finding">Stop looking</string>
+    <string name="finding">Looking for computers on this network…</string>
+    <string name="on_this_network">On this network</string>
+    <string name="scan">Scan the code on the computer\'s screen</string>
+    <string name="type_link">Type the link</string>
+    <string name="type_link_message">Paste or type the pairing link (it starts with crowdcode://pair).</string>
+    <string name="scan_prompt">Point the camera at the code on the computer\'s screen</string>
+    <string name="about">About</string>
+    <string name="pair">Pair</string>
+    <string name="pair_with">Pair with %1$s</string>
+    <string name="pair_link_message">Address: %1$s\n\nCheck that the computer shows: %2$s\n\nPair only with a computer you trust.</string>
+    <string name="bad_link_title">This link cannot be used</string>
+    <string name="forget">Forget</string>
+    <string name="forget_title">Forget %1$s?</string>
+    <string name="forget_message">This phone stops signing in to it. You can pair it again later.</string>
+    <string name="asking">Asking %1$s…</string>
+    <string name="type_code">Type the 6-digit code shown on %1$s.</string>
+    <string name="check_shows">Check that the computer shows: %1$s</string>
+    <string name="six_digits">Type the 6 digits</string>
+    <string name="pair_failed">Pairing did not work</string>
+    <string name="check_mismatch_title">Pairing stopped</string>
+    <string name="check_mismatch">The computer\'s check (%2$s) does not match its certificate (%1$s). Something between this phone and the computer may be listening. Pair by scanning the code on its screen instead.</string>
+    <string name="cert_changed_title">Pair it again</string>
+    <string name="cert_changed">This computer\'s certificate changed. Pair it again.</string>
+    <string name="token_refused_title">Pair it again</string>
+    <string name="token_refused">This computer no longer accepts this phone\'s sign-in. Pair it again.</string>
+    <string name="offline_title">%1$s cannot be reached</string>
+    <string name="offline_hints">• Is this phone on the same Wi-Fi as the computer?\n• Is CrowdCode™ running on the computer with phone access on (ccode web --lan)?\n• A computer running CrowdCode™ in WSL needs networkingMode=mirrored in its .wslconfig (then wsl --shutdown and start again).</string>
+    <string name="try_again">Try again</string>
+    <string name="home">Home</string>
+    <string name="choose_file">Choose a file</string>
+    <string name="version">Version %1$s</string>
+    <string name="credit">CrowdCode is copyright 2026 Enclawed, Inc.</string>
+    <string name="license_title">License</string>
+    <string name="notice_title">Notice</string>
+    <string name="third_party">This app uses ZXing Android Embedded and ZXing (Apache License 2.0) to scan codes.</string>
+</resources>
