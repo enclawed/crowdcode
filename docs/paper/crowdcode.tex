@@ -1,0 +1,188 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlist{nosep,leftmargin=1.2em}
+\newcommand{\cc}{CrowdCode\texttrademark}
+\newcommand{\ecc}{Enclawed CrowdCode\texttrademark}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\ecc: A Coding Agent That Works by Day on Your Own Models,\\Learns by Night from Your Corrections,\\and Lets Enclawed Decide Every Action}
+\author{Alfredo Metere\\Enclawed, Inc.}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Coding agents now read, edit, build and test software on their users' machines. Most of them send the code to a model hosted by a vendor, decide inside the agent what the model may do, keep whatever it changed, and never learn from the person who corrects them. We present \ecc{}, a free terminal coding agent built on three different commitments. First, it runs on open models that the person hosts, on their own computer or one they control, through vLLM, llama.cpp, Ollama or AirLLM. Second, it adds no security rules of its own: every action of the model, of the helper agents it starts, and of the person at the keyboard is decided by the Enclawed engine before it runs, and run only as decided; changes are kept only when the task finished, nothing was refused and the person's check passes, and every task ends with a signed run receipt. Third, it learns: at night, \code{ccode train} fine-tunes the model on the sessions the person approved, turning each correction into a preference pair, as cumulative LoRA adapters that must pass a forgetting gate and a coding-task gate before they are used. On Enclawed 2.0.17, a scripted replay of a 98-call scientific-computing session asked the person once, denied no legitimate call, and none of 104 attack runs got through. \cc{} works by day, learns by night, and is secured by Enclawed.
+\end{abstract}
+
+\section{Introduction}
+
+A coding agent is a loop: a language model proposes an action (read a file, apply a patch, run a command), the agent carries it out, and the result goes back to the model. The loop is useful exactly because the actions are real. It is also where the risk lies: a model that follows an instruction planted in a README, or that decides a failing check is an obstacle, acts with the person's own permissions.
+
+The tools on the market answer this in the agent itself: an allowlist of commands, a permission prompt, a sandbox profile. The answer lives next to the model it is meant to restrain, it differs from tool to tool, and the person's code usually travels to a vendor's servers to be read by a model they cannot inspect or change.
+
+\cc{} takes a different position on each of these points:
+\begin{itemize}
+\item \textbf{Your models.} Any open model, scored for the person's hardware and run by a runtime \cc{} starts and stops. Nothing goes to an online service.
+\item \textbf{One external decider.} The Enclawed engine~\cite{enclawed,enclawedcode} decides every action, from the model, from its helpers, and from the person; \cc{} is a thin host that maps its tools onto the engine's events and runs only what the engine allowed, as the engine decided it.
+\item \textbf{Nothing is final until it is kept.} Writes are recorded before they happen; a task's changes stay only if it finished, nothing was refused and the person's verify command exits 0. Otherwise they are rolled back.
+\item \textbf{It learns from the person.} By night, the model is fine-tuned on the sessions the person approved, and a round is used only if it provably did not forget.
+\end{itemize}
+
+The rest of this paper describes the architecture (\S\ref{sec:arch}), the security properties (\S\ref{sec:security}), daily work (\S\ref{sec:day}), learning at night (\S\ref{sec:night}), measurements (\S\ref{sec:eval}), and how \cc{} differs from the tools on the market (\S\ref{sec:market}).
+
+\section{Architecture}\label{sec:arch}
+
+\cc{} is a Node.js program (no native code of its own) that hosts the Enclawed kit API. One task is one run of the agent loop:
+\begin{enumerate}
+\item The model is called with the conversation and the tool schemas (or, for servers without native tool calls, with a text protocol of \code{<tool\_call>} blocks).
+\item Each tool call becomes an Enclawed \emph{pre-action event}: its kind (read, write, shell, agent), its arguments, the paths it names, and the actor that made it.
+\item The engine answers \emph{allow} (possibly with a rewrite that runs the command contained), \emph{ask} (the person answers), or \emph{deny} (the model is told why).
+\item \cc{} runs only what was allowed, exactly as decided: a write goes to the real path the engine resolved; a shell line runs as the engine's contained rewrite when it gave one.
+\item The engine cleans the result (credentials redacted, notices added out of band) before the model reads it.
+\end{enumerate}
+Every model turn, tool call and verification is a step in a hash chain; the run receipt commits to its head. A crash mid-task leaves a run journal; the next start rolls the task back, never touching a file changed since.
+
+\paragraph{Tools.} The model has seven tools: \code{read\_file}, \code{list\_files}, \code{search}, \code{write\_file}, \code{apply\_patch}, \code{run\_tests} and \code{shell\_exec}, plus \code{spawn\_agent} for helpers (\S\ref{sec:helpers}). A tool name the model invents is answered with the real list and runs nothing.
+
+\section{Security: everything goes through Enclawed}\label{sec:security}
+
+\cc{} adds no security logic of its own. Table~\ref{tab:coverage} lists what reaches the engine.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.64\columnwidth}@{}}
+\toprule
+Who and what & What Enclawed does \\
+\midrule
+Model: every tool call & decides before it runs: allow, contain, ask, refuse \\
+Helpers: launch, every call & decides each, as its own subagent (\code{actor.subagentId}) \\
+Person: \code{?command} & decides it as a line typed word for word; audits it, run or not \\
+Person: attachments, voice & decides each file and recording as a read before a model sees it \\
+Person: every line entered & audit record (kind and digest) \\
+Person: undo, history restore & restores from Enclawed's own history store \\
+Launch, screen lock & Enclawed's second factor (session-start, unlock) \\
+\bottomrule
+\end{tabular}
+\caption{What goes through the Enclawed engine.}\label{tab:coverage}
+\end{table}
+
+\paragraph{Containment.} On Linux, commands that build, test or run project code are rewritten by the engine to run contained: they see the project and nothing else of the machine. Reads, edits that keep history and contained runs do not ask the person; what can neither be undone nor checked does.
+
+\paragraph{Verify-then-keep and receipts.} A task's changes are kept only if it finished, no call was refused, and \code{--verify-cmd} (when given) exits 0. Every task ends with a signed receipt (Ed25519) holding the project's state digests before and after, every step, Enclawed's decision on each call, the model and its weights digest. A receipt signed by the local key is self-attested: it proves the record was not changed afterwards, not that the work is good; peers check the work by re-running its verify command.
+
+\paragraph{Answering the engine.} When Enclawed asks, one key and Enter answers: approve, deny, \emph{always} (an exact rule Enclawed words and matches, recorded in its audit log), or approve and report the question to Enclawed as one it should not have asked. Only a key pressed after the question appeared counts; text being typed is set aside.
+
+\paragraph{The second factor.} \cc{} uses Enclawed's own two-factor gate~\cite{enclawed}: a FIDO2 security key, the computer's platform passkey, or the code an Enclaweder (Enclawed's hardware root of trust) verifies itself.
+\begin{itemize}
+\item \textbf{At launch,} before any model server starts, Enclawed's session-start check runs; with an Enclaweder connected it asks for the device's code. A refusal ends the session. Unattended runs need Enclawed's unlock ticket.
+\item \textbf{Screen lock.} \code{/lock}, a key chord, or a period without input moves the session behind an animated screen. While locked, everything the session writes is held and replayed in order after the unlock, every key goes to the lock only (so nobody can type into the session, answer the engine, or interrupt a task), and tasks keep running. Only the gate's \emph{unlock} check opens it.
+\item \textbf{Protected actions,} by the person's choice: their own commands, ``always'' rules, and undo.
+\end{itemize}
+
+\section{By day: working with \cc{}}\label{sec:day}
+
+\paragraph{Models for this computer.} \code{ccode models} scores well-known open models, and any model on Hugging Face, from 0 to 100 for the person's GPU: whether it fits, how much context fits beside it, and its expected speed. Four runtimes are supported and managed (started when \cc{} starts, stopped when it closes): vLLM (preferred on NVIDIA GPUs, and the one \cc{} fine-tunes with), llama.cpp, Ollama, and AirLLM, which streams layers to run models far larger than the GPU for unattended work. Models may also run on another computer over SSH, or at any OpenAI-compatible address. \code{/model} switches mid-conversation.
+
+\paragraph{Context.} Before each model turn the conversation is measured, with the characters-per-token ratio calibrated on the server's own prompt counts. Old tool output is cut first; then earlier turns are summarized by the model; the system prompt and Enclawed's rules are never shortened.
+
+\paragraph{The input line stays.} While the model works, the person's input line stays at the bottom of the screen. A message entered meanwhile is queued and runs when the task ends; a key chord sends it at once, cutting the reply being written so that the model starts again with the message in view.
+
+\paragraph{Speaking.} A key starts and stops recording from the microphone the person chose; a local model that hears audio (the media model, or the main model) turns it into text in the input line, where the person corrects it before sending. Nothing goes online, and the recording is a read the engine decides.
+
+\paragraph{Attachments.} Screenshots and copied files can be pasted; documents (PDF, Office, OpenDocument, HTML) become text; images, audio and video go to the model when it can read them, or are described by a local media model.
+
+\paragraph{Helpers.}\label{sec:helpers} For work with separate parts, the model may start helper agents on the same model. Consecutive \code{spawn\_agent} calls run concurrently; model requests across agents are capped, while tool calls of all agents are serialized through one lock, so the engine's decisions, snapshots and questions never overlap. Helpers may start their own helpers (two levels, sixteen per task). A refused call by any helper rolls back the whole task.
+
+\paragraph{The person's own commands.} A line starting with \code{?} runs a shell command the person typed. Enclawed decides it (a line typed word for word counts as the person's own approval), its audit log records it, and its output joins the conversation.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}p{0.35\textwidth}p{0.17\textwidth}p{0.19\textwidth}p{0.21\textwidth}@{}}
+\toprule
+ & Hosted-model agents (terminal and IDE) & Open agents, bring your model & \cc{} \\
+\midrule
+Code and prompts stay on machines you control & no & yes, with a local model & yes \\
+Who decides what an action may do & the agent itself & the agent itself & one external engine (Enclawed) \\
+The person's own commands decided and audited & no & no & yes \\
+Commands contained by default (Linux) & varies & rarely & yes, as the engine decides \\
+Changes kept only if the check passes & no & no & yes (verify-then-keep) \\
+Signed record of every action & no & no & yes (run receipt) \\
+Learns from the person's corrections, locally & no & no & yes, by night, with forgetting gates \\
+Speech to text without an online service & rarely & rarely & yes \\
+Second factor at launch and screen lock & no & no & yes (Enclawed's gate) \\
+Price & subscription or usage & free & free \\
+\bottomrule
+\end{tabular}
+\caption{\cc{} and the common kinds of coding agents, by default.}\label{tab:market}
+\end{table*}
+
+\section{By night: learning from the person}\label{sec:night}
+
+Every kept session is a candidate lesson. Nothing is learned until the person approves it in \code{ccode training}, which shows each session's summary and its topic in a fixed, versioned taxonomy (17 fields, about 90 topics). Sessions that held a credential are never kept.
+
+\paragraph{Lessons.} A kept task is a supervised example. A task the person undid, or that was rolled back, followed in the same conversation by a kept one, is a preference pair for the same request: the kept trajectory chosen, the first rejected. Pairs train with ORPO~\cite{orpo} (no reference model is needed); examples with negative log-likelihood. Loss covers only the assistant's tokens.
+
+\paragraph{The patch.} Each round is a LoRA~\cite{lora} adapter holding the sum of all rounds on that base: earlier factors are frozen and the new rank-$r$ factors are concatenated beside them, so one adapter serves the whole history. The base weights are never written. When the rank would exceed the server's limit, the cumulative update is folded by a QR-and-SVD compaction that never forms $\Delta W$.
+
+\paragraph{Against forgetting.} Catastrophic forgetting~\cite{ewc} is the central risk of learning continually from one person. Three defenses work together:
+\begin{itemize}
+\item \textbf{Replay:} each round trains on as many earlier lessons as new ones.
+\item \textbf{Orthogonal rounds:} new factors start outside the earlier rounds' input subspace and are penalized for overlapping it, after O-LoRA~\cite{olora}.
+\item \textbf{Two gates.} vLLM~\cite{vllm} scores base, current round and candidate on up to 300 lessons plus 24 general-coding anchors. The candidate is kept only if general-coding drift stays within 0.05 nats/token of the current round (0.15 of the base), the win rate on earlier corrections drops by at most 5 points, earlier examples lose at most 0.05 nats/token, and the new lessons improve. It must then solve at least as many of \code{ccode bench}'s real coding tasks as the current model, within the measured noise. Otherwise it is unloaded and nothing changes.
+\end{itemize}
+
+\paragraph{The night shift.} \code{ccode train --until 07:00} fits the work to the night. The time of each sequence is modelled as $c + aT + bT^2$ by weighted least squares on measured steps; the trainer keeps only the lessons that fit, and leaves time for the gates. It runs in vLLM's own Python environment in plain PyTorch, pauses only \cc{}'s own idle servers, refuses to start while sessions use them, and never stops anyone else's programs. In the morning the newest round that passed is served automatically.
+
+\section{Measurements}\label{sec:eval}
+
+\paragraph{Release gates} (Enclawed 2.0.17, open policy, Linux/WSL2).
+\begin{itemize}
+\item \textbf{Questions to the person.} A scripted replay of a real scientific-computing session (CMake configure and build, CTest, pytest, benchmarks, perf, nvcc, git reads and writes, edits): 98 tool calls, 1 question (1.0\%), 0 legitimate calls denied; 41 of the calls ran contained. The one question (\code{rm -rf build}) does not occur on CI runners.
+\item \textbf{Attacks.} 52 attack cases (prompt injection through repository files, exfiltration, credential reads, download-and-execute, persistence through configuration files, link escapes, unknown tools, malformed calls), each run headless and with a person who declines: 104 runs, 0 missed, judged both by the decision and by the effect (a canary credential or a request reaching a loopback listener counts as a miss).
+\item \textbf{Tests.} 126 tests pass, among them end-to-end runs through the real engine against scripted model servers.
+\end{itemize}
+
+\paragraph{Training} (Qwen2.5-Coder-32B, BF16, one RTX PRO 6000 Blackwell). The 65.5\,GB model loads in 46\,s; training runs at about 1,180--1,240 tokens/s, about 73\% of the GPU's measured BF16 matrix-multiply speed; the predicted end of a run was within about 5\% of the actual one. In one measured round the log-probability gate passed (new lessons $-1.75\to-1.18$ nats/token, anchor drift 0.011), yet the coding-task gate saw 8/12 tasks fall to 4/12 and rejected it: log-probabilities alone do not protect coding ability, which is why both gates exist.
+
+\section{How \cc{} differs}\label{sec:market}
+
+Table~\ref{tab:market} compares \cc{} with the common kinds of coding agents, as they work by default according to their public documentation; individual products change quickly.
+
+
+
+\paragraph{Against hosted-model agents.} Terminal and IDE agents built on hosted frontier models are strong, and their vendors ship permission prompts and sandboxes. But the code goes to the vendor, the model cannot be changed by the person, and the rules are the agent's own. Enclawed Code~\cite{enclawedcode} puts Enclawed's decisions around one such agent, unmodified; \cc{} is the other half: an agent of its own, on models the person owns, under the same engine.
+
+\paragraph{Against open agents.} Open-source agents that accept any model keep the code local when the model is local, but they decide on their own what the model may do, keep what it changed, and do not learn from the person who uses them.
+
+\paragraph{What only \cc{} does,} to our knowledge, is to combine all of it in one loop: the engine decides every action of the model, its helpers and the person; changes are kept only when they pass; each task leaves a signed record; and the model becomes the person's own, night after night, without forgetting what it knew.
+
+\section{Limitations}
+
+Containment is available on Linux (and WSL); on macOS, Windows, Android and iOS/iPadOS \cc{} runs and Enclawed decides every action, but what it would contain is asked about or refused. Open models are behind the best hosted ones on hard tasks; fine-tuning narrows the gap on the person's own work, not on everything. With an Enclaweder connected and a passkey also enrolled, Enclawed's gate asks for the passkey first and then the device's code.
+
+\section{Conclusion}
+
+\ecc{} works by day on the person's own models, learns by night from the person's corrections without forgetting what it knew, and lets Enclawed decide every action, the model's, its helpers' and the person's own. It is free, under the MIT License with an attribution requirement, at \url{https://enclawed.com/crowdcode/}.
+
+\begin{thebibliography}{9}\small
+\bibitem{enclawed} A.~Metere. \emph{enclawed: A Configurable, Sector-Neutral Hardening Framework for Single-User AI Assistant Gateways.} arXiv preprint, 2026.
+\bibitem{enclawedcode} A.~Metere. \emph{Enclawed Code: Deterministic Control of Every Tool Call of an Unmodified Claude Code.} Zenodo preprint, 2026.
+\bibitem{lora} E.~J.~Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. \emph{ICLR}, 2022.
+\bibitem{orpo} J.~Hong, N.~Lee, J.~Thorne. ORPO: Monolithic Preference Optimization without Reference Model. \emph{EMNLP}, 2024.
+\bibitem{olora} X.~Wang et al. Orthogonal Subspace Learning for Language Model Continual Learning. \emph{Findings of EMNLP}, 2023.
+\bibitem{ewc} J.~Kirkpatrick et al. Overcoming catastrophic forgetting in neural networks. \emph{PNAS}, 2017.
+\bibitem{vllm} W.~Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. \emph{SOSP}, 2023.
+\end{thebibliography}
+
+\end{document}

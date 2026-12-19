@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in CrowdCode does not work as it should. (`ccode report` or /report in a session fills this in for you.)
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for hunting bugs. Please do not paste project source code, keys or passwords.
+        **A security vulnerability?** Do not file it here: email security@enclawed.com (privately).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, and what went wrong. The error message, if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What you expected to happen instead.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: "`ccode --version`, `ccode doctor` shows the rest."
+      value: |
+        - CrowdCode:
+        - Enclawed:
+        - Node.js:
+        - vLLM / llama.cpp (if used):
+        - OS:
+        - GPU:
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (redacted)
+      description: The last lines of the relevant log (a model server's log is under ~/.local/state/crowdcode/servers/). Replace your home folder, user name and computer name, and remove anything secret.
+      render: text
+  - type: checkboxes
+    id: leaderboard
+    attributes:
+      label: Leaderboard
+      description: The enclawed.com bug hunters board lists reporters by their GitHub name, with points for confirmed and fixed bugs.
+      options:
+        - label: Show me on the enclawed.com leaderboard
+          required: false
