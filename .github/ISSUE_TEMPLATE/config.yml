@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability (privately, to security@enclawed.com)
+    url: https://github.com/enclawed/crowdcode/security/policy
+    about: Security vulnerabilities go privately by email to security@enclawed.com, never to a public issue. `ccode report --security` prepares the email for you.
+  - name: General feedback (support@enclawed.com)
+    url: https://enclawed.com/crowdcode/
+    about: Ideas, questions and praise are welcome by email at support@enclawed.com.

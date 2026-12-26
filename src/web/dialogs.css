@@ -1,0 +1,69 @@
+/* The menu's dialogs (dialogs.js) in the session page. */
+.dlg-back { position: fixed; inset: 0; z-index: 60; background: rgba(5, 10, 20, .62); display: grid; place-items: center; padding: 12px; animation: dlg-in .15s ease-out; }
+@keyframes dlg-in { from { opacity: 0; } }
+.dlg { width: min(560px, 100%); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); overflow: hidden; }
+.dlg.wide { width: min(780px, 100%); }
+.dlg-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 18px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { flex: 1; margin: 0; font-size: 1.12rem; }
+.dlg-body { padding: 14px 18px 16px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.dlg-asks { padding: 0 18px; display: flex; flex-direction: column; gap: 8px; }
+.dlg-asks:not(:empty) { padding: 10px 18px 16px; border-top: 1px solid var(--line); }
+.dlg h3 { margin: 8px 0 2px; font-size: .98rem; }
+.dlg p { margin: 0; }
+.dlg-dim { color: var(--dim); font-size: .92em; }
+.dlg-ok { color: var(--ok); }
+.dlg-bad { color: var(--bad); }
+.dlg-warn { color: var(--warn); }
+.dlg button { border: 1px solid var(--line); background: var(--panel-2); border-radius: 10px; padding: 7px 14px; min-height: 36px; }
+.dlg button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; font-weight: 600; }
+.dlg button.danger { color: var(--bad); }
+.dlg button.danger-bg { background: var(--bad); border-color: var(--bad); color: #fff; }
+.dlg button.small { padding: 4px 10px; min-height: 30px; font-size: .9em; }
+.dlg button:disabled { opacity: .5; cursor: default; }
+.dlg button.dlg-x { border: 0; background: none; min-height: 0; padding: 0; width: 34px; height: 34px; color: var(--dim); }
+.dlg .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.dlg input, .dlg select, .dlg textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.dlg textarea { resize: vertical; width: 100%; }
+.dlg .row { display: flex; gap: 8px; }
+.dlg .row input { flex: 1; }
+.dlg-form { display: flex; flex-direction: column; gap: 8px; }
+.dlg-field { display: flex; flex-direction: column; gap: 4px; font-size: .92em; color: var(--dim); }
+.dlg-field input, .dlg-field select { color: var(--text); font-size: 1rem; }
+.dlg-check { display: flex; gap: 8px; align-items: flex-start; font-size: .95em; }
+.dlg-toggle { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.dlg-toggle input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent-strong); }
+.dlg-toggle > span { display: flex; flex-direction: column; gap: 2px; }
+.dlg-kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: .95em; }
+.dlg-kv dt { color: var(--dim); }
+.dlg-kv dd { margin: 0; overflow-wrap: anywhere; }
+.dlg-sec { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.dlg-sec h3 { margin: 0; }
+.dlg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dlg-list li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.dlg-list li .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dlg-list.files li { font: 12.5px var(--mono); padding: 5px 10px; }
+.dlg-list .st, .dlg-card .st, .dlg-checks .st { flex: none; width: 1.3em; text-align: center; font-weight: 700; }
+.st.ok { color: var(--ok); } .st.warn { color: var(--warn); } .st.fail { color: var(--bad); }
+.dlg-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dlg-checks li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.dlg-checks .what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dlg-checks .area { font-size: .78em; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); }
+.dlg-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.dlg-card-head { display: flex; gap: 6px; align-items: baseline; }
+.dlg-pre { margin: 0; font: 12px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; background: var(--code-bg); border-radius: 8px; padding: 8px; }
+.dlg-details summary { cursor: pointer; color: var(--accent); font-size: .92em; }
+.dlg-tabs { display: flex; gap: 6px; }
+.dlg-tabs button.on { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.dlg-work:empty { display: none; }
+.dlg-work { display: flex; flex-direction: column; gap: 8px; }
+.dlg-col { display: flex; flex-direction: column; gap: 8px; }
+.dlg progress { width: 100%; }
+.dlg .cs-models { max-height: none; }
+.dlg .cs-model { cursor: default; }
+.dlg .spinner { display: inline-block; vertical-align: -2px; }
+.dlg-asks .question { margin: 0; }
+@media (max-width: 560px) {
+  .dlg-back { padding: 0; place-items: stretch; }
+  .dlg, .dlg.wide { width: 100%; max-height: 100dvh; border-radius: 0; }
+}
+.dlg [hidden] { display: none !important; }
