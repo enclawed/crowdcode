@@ -1,0 +1,67 @@
+/* The model setup (setup-view.js), in the desktop app's page and the session page. */
+.cs { display: flex; flex-direction: column; gap: 14px; }
+.cs h3 { margin: 4px 0 8px; font-size: 1.05rem; }
+.cs .cs-dim { opacity: .72; font-size: .92em; }
+.cs .bad { color: #ff7b72; }
+.cs .ok { color: #3fb950; }
+.cs-computer:empty, .cs-notices:empty, .cs-steps:empty, .cs-question:empty, .cs-done:empty { display: none; }
+.cs-label { font-size: .8em; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
+.cs-hw { font-weight: 600; }
+.cs-notice { margin: 4px 0; padding: 8px 10px; border-radius: 8px; background: rgba(127,127,127,.12); }
+.cs-notice.bad { background: rgba(255,123,114,.14); }
+.cs-notice.ok { background: rgba(63,185,80,.14); }
+.cs-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cs-step { padding: 10px 12px; border: 1px solid rgba(127,127,127,.3); border-radius: 10px; }
+.cs-step.failed { border-color: #ff7b72; }
+.cs-step.ok .cs-icon { color: #3fb950; }
+.cs-step.failed .cs-icon { color: #ff7b72; }
+.cs-step-head { display: flex; gap: 8px; align-items: baseline; font-weight: 600; }
+.cs-icon { width: 1.2em; text-align: center; }
+.cs-bar { width: 100%; height: 12px; margin: 8px 0 4px; }
+.cs-ptext, .cs-detail, .cs-reason { font-size: .92em; margin-left: 1.9em; }
+.cs-ptext { font-variant-numeric: tabular-nums; }
+.cs-reason { color: #ff7b72; white-space: pre-wrap; }
+.cs-logbtn { margin-left: 1.9em; font-size: .85em; }
+.cs-log { max-height: 220px; overflow: auto; font-size: .8em; margin: 6px 0 0 1.9em; padding: 8px; background: rgba(127,127,127,.1); border-radius: 6px; white-space: pre-wrap; }
+.cs-question { padding: 14px; border: 1px solid rgba(127,127,127,.35); border-radius: 12px; }
+.cs-question .row { display: flex; gap: 8px; margin: 8px 0; }
+.cs-question .row input { flex: 1; min-width: 0; }
+.cs-question .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.cs-models { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; }
+.cs-model { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid rgba(127,127,127,.3); border-radius: 10px; cursor: pointer; }
+.cs-model.chosen { border-color: #58a6ff; background: rgba(88,166,255,.08); }
+.cs-model.blocked { opacity: .55; cursor: default; }
+.cs-model input { margin-top: 4px; }
+.cs-mbody { display: flex; flex-direction: column; gap: 3px; }
+.cs-mname { font-weight: 600; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.cs-tag { font-size: .75em; font-weight: 500; padding: 1px 7px; border-radius: 999px; background: rgba(127,127,127,.2); }
+.cs-tag.rec { background: rgba(63,185,80,.25); }
+.cs-runtime { margin-top: 4px; font-size: .92em; }
+.cs-more { margin-top: 10px; }
+.cs-more summary { cursor: pointer; opacity: .8; }
+.cs-hosts { margin: 6px 0; padding-left: 18px; }
+.cs-hosts li { margin: 4px 0; }
+.cs-check { display: block; margin: 8px 0; }
+.cs-reply { margin: 8px 0; padding: 10px 14px; border-left: 3px solid #3fb950; background: rgba(63,185,80,.08); white-space: pre-wrap; }
+.cs-done .buttons { display: flex; gap: 8px; }
+/* "Windows sandbox: shared programs": a card per program, its objects listed (setup-view.js sharedCards). */
+.cs-shared { display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; margin: 8px 0; }
+.cs-so { padding: 10px 12px; border: 1px solid rgba(127,127,127,.3); border-left-width: 4px; border-radius: 10px; }
+.cs-so.risk-escape { border-left-color: #ff7b72; }
+.cs-so.risk-tamper { border-left-color: #d29922; }
+.cs-so.risk-read { border-left-color: #58a6ff; }
+.cs-so.blocked { background: rgba(127,127,127,.06); }
+.cs-so-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; cursor: pointer; }
+.cs-so-block { font-weight: 600; }
+.cs-so-name { font-weight: 600; flex: 1; min-width: 12em; }
+.cs-risk { font-size: .75em; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.cs-risk.escape { background: rgba(255,123,114,.22); color: #ff7b72; }
+.cs-risk.tamper { background: rgba(210,153,34,.22); color: #d29922; }
+.cs-risk.read { background: rgba(88,166,255,.2); color: #58a6ff; }
+.cs-so-facts { margin: 4px 0 0 1.9em; }
+.cs-so-blurb { margin: 6px 0 0 1.9em; line-height: 1.4; }
+.cs-shared .cs-so > .cs-dim:not(.cs-so-facts) { margin: 6px 0 0 1.9em; }
+.cs-so-items { margin: 4px 0 0 1.9em; padding-left: 1.2em; }
+.cs-so-items li { margin: 2px 0; }
+.cs-so-items li .cs-dim { margin-top: 1px; }
+.cs-so-note { margin: 6px 0 0 1.9em; font-size: .9em; color: #d29922; }

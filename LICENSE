@@ -1,0 +1,41 @@
+MIT License, with the CrowdCode™ attribution requirement
+
+Copyright (c) 2026 Enclawed, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+Attribution. Any work that includes, modifies or is derived from the Software,
+in whole or in part, and any work created with the Software (including code,
+text or other material produced by using it), shall:
+
+  (a) credit the Software with this notice:
+
+      Created with CrowdCode™. CrowdCode is copyright 2026 Enclawed, Inc.,
+      released under MIT license.
+
+  (b) include a complete, unmodified copy of this license (all of this file,
+      from its title to its last line).
+
+Both shall appear where the work's credits, notices or license information
+normally appear (for example its README, a NOTICE or LICENSE file, its
+documentation or an "about" screen), and shall stay in every copy of the work
+and in every work derived from it. A work that cannot hold them (for example a
+single source file shared alone) shall carry the notice in (a) in a comment at
+its top, followed by the text of this license. The permission above is granted
+on these conditions.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
